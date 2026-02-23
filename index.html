@@ -1,0 +1,1425 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Community Intelligence</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#F9F7F4;
+  --bg2:#F0EDE8;
+  --surface:#FFFFFF;
+  --border:#E2DDD6;
+  --border2:#CCC7BE;
+  --text:#1A1714;
+  --muted:#8A8078;
+  --faint:#B8B0A6;
+  --ink:#111008;
+  --accent:#1A1714;
+  --gold:#9A7B3A;
+  --gold-lt:#F5EDD8;
+  --gold-md:#D4A84B;
+  --teal:#1F5C5C;
+  --teal-lt:#E0F0EE;
+  --rose:#7A2E2E;
+  --rose-lt:#F5E4E4;
+  --sage:#3A5C38;
+  --sage-lt:#E4F0E2;
+  --r:4px;
+}
+
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);font-size:15px;-webkit-font-smoothing:antialiased}
+.app{min-height:100vh;display:flex;flex-direction:column}
+
+/* ── HEADER ── */
+.header{
+  background:var(--ink);
+  padding:1.5rem 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid #2A2720;
+  gap:1rem;flex-wrap:wrap;
+}
+.header-brand{display:flex;align-items:center;gap:1.25rem}
+.header-logo{
+  width:40px;height:40px;border-radius:50%;
+  background:conic-gradient(var(--gold-md) 0%,var(--teal) 45%,var(--rose) 75%,var(--gold-md) 100%);
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;
+}
+.header-title{
+  font-family:'Cormorant Garamond',serif;font-size:1.5rem;
+  color:#F5F0E8;font-weight:600;letter-spacing:-.01em;
+}
+.header-sub{font-size:.65rem;color:#6A6058;letter-spacing:.2em;text-transform:uppercase;margin-top:.2rem;font-weight:300}
+.api-btn{
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;
+  background:transparent;border:1px solid #3A3428;
+  color:#8A7B6A;padding:.45rem 1rem;border-radius:var(--r);
+  cursor:pointer;transition:all .2s;white-space:nowrap;letter-spacing:.05em;
+}
+.api-btn:hover,.api-btn.configured{border-color:var(--gold-md);color:var(--gold-md)}
+
+/* ── WORKSPACE BAR ── */
+.workspace-bar{
+  background:#161310;border-bottom:1px solid #2A2720;
+  padding:.6rem 2.5rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;
+}
+.ws-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:#4A4038;letter-spacing:.15em;text-transform:uppercase;white-space:nowrap}
+.ws-select{font-family:'Outfit',sans-serif;font-size:.78rem;background:#1E1B16;border:1px solid #3A3428;color:#C8BEA8;padding:.35rem .75rem;border-radius:var(--r);cursor:pointer;outline:none;max-width:240px}
+.ws-select:focus{border-color:var(--gold-md)}
+.ws-chip{display:inline-flex;align-items:center;gap:.5rem;background:#1E1B16;border:1px solid #3A3428;border-radius:20px;padding:.25rem .8rem;font-size:.72rem;color:#C8BEA8;font-family:'Outfit',sans-serif}
+.ws-chip-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.btn-ws{font-family:'Outfit',sans-serif;font-size:.68rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:.32rem .8rem;border-radius:var(--r);cursor:pointer;border:1px solid #3A3428;background:none;color:#6A6058;transition:all .2s;white-space:nowrap}
+.btn-ws:hover{border-color:var(--gold-md);color:var(--gold-md)}
+.btn-ws-new{border-color:var(--gold-md)!important;color:var(--gold-md)!important}
+.btn-ws-new:hover{background:var(--gold-md)!important;color:var(--ink)!important}
+
+/* ── SESSION BAR ── */
+.session-bar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:.55rem 2.5rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;
+}
+.session-label{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--faint);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.session-name{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--gold);font-weight:500}
+.btn-sm{font-family:'Outfit',sans-serif;font-size:.68rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;padding:.32rem .8rem;border-radius:var(--r);cursor:pointer;border:1px solid var(--border);background:none;color:var(--muted);transition:all .2s;white-space:nowrap}
+.btn-sm:hover{border-color:var(--gold);color:var(--gold)}
+.btn-sm-save{background:var(--ink)!important;color:#F5F0E8!important;border-color:var(--ink)!important}
+.btn-sm-save:hover{background:#2A2720!important}
+.btn-sm-save:disabled{opacity:.35;cursor:not-allowed}
+
+/* ── NAV ── */
+.nav{
+  background:var(--surface);
+  border-bottom:2px solid var(--border);
+  padding:0 2.5rem;display:flex;overflow-x:auto;
+}
+.nav-btn{
+  background:none;border:none;border-bottom:2px solid transparent;
+  padding:1rem 1.25rem;cursor:pointer;
+  font-family:'Outfit',sans-serif;font-size:.7rem;font-weight:500;
+  letter-spacing:.12em;text-transform:uppercase;
+  color:var(--faint);white-space:nowrap;transition:all .2s;margin-bottom:-2px;
+}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:var(--text);border-bottom-color:var(--text)}
+.badge{display:inline-block;background:var(--text);color:var(--bg);border-radius:20px;padding:.1rem .45rem;font-size:.58rem;margin-left:.4rem;font-family:'JetBrains Mono',monospace;font-weight:500}
+
+/* ── MAIN ── */
+.main{flex:1;padding:2.5rem;max-width:1440px;margin:0 auto;width:100%}
+
+/* ── CARD ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.75rem}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--ink);margin-bottom:.3rem;font-weight:600;letter-spacing:-.01em}
+.card-sub{font-size:.8rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.6;font-weight:300}
+
+/* ── UPLOAD ── */
+.upload-zone{border:1px dashed var(--border2);border-radius:var(--r);padding:2.5rem;text-align:center;cursor:pointer;transition:all .25s;background:var(--bg)}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--gold);background:var(--gold-lt)}
+.upload-icon{font-size:1.8rem;margin-bottom:.6rem;opacity:.6}
+.upload-label{font-size:.85rem;color:var(--muted);font-weight:300}
+.upload-formats{font-size:.65rem;color:var(--faint);margin-top:.35rem;font-family:'JetBrains Mono',monospace;letter-spacing:.05em}
+.file-item{display:flex;align-items:center;gap:.75rem;padding:.65rem 1rem;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);margin-bottom:.4rem}
+.file-icon{font-size:1rem}
+.file-name{font-size:.82rem;color:var(--text);flex:1;font-weight:400}
+.file-size{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--faint)}
+.file-remove{background:none;border:none;cursor:pointer;color:var(--faint);font-size:.85rem;padding:.2rem .4rem;border-radius:2px;transition:all .15s}
+.file-remove:hover{background:var(--rose-lt);color:var(--rose)}
+
+/* ── BUTTONS ── */
+.btn{font-family:'Outfit',sans-serif;font-size:.72rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:.65rem 1.5rem;border-radius:var(--r);cursor:pointer;border:1px solid transparent;transition:all .2s}
+.btn-primary{background:var(--ink);color:#F5F0E8;border-color:var(--ink)}
+.btn-primary:hover{background:#2A2720}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed}
+.btn-gold{background:var(--gold);color:#F5F0E8}
+.btn-gold:hover{background:var(--gold-md);color:var(--ink)}
+.btn-outline{background:none;border-color:var(--border2);color:var(--muted)}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ── STATUS ── */
+.status-bar{background:var(--ink);color:#C8BEA8;font-family:'JetBrains Mono',monospace;font-size:.7rem;padding:.65rem 1.1rem;border-radius:var(--r);margin-top:1rem;display:flex;align-items:center;gap:.75rem;line-height:1.4}
+.error-bar{background:#2A0E0E;color:#F5DADA;border-left:3px solid var(--rose);font-family:'JetBrains Mono',monospace;font-size:.7rem;padding:.65rem 1.1rem;border-radius:var(--r);margin-top:1rem;line-height:1.5}
+.spinner{width:13px;height:13px;border:2px solid #3A3020;border-top-color:var(--gold-md);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);background:var(--bg);padding:.75rem 1rem;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:.9rem 1rem;border-bottom:1px solid var(--bg2);color:var(--text);vertical-align:top;line-height:1.5}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg)}
+
+/* ── MATURITY ── */
+.mat-badge{display:inline-block;padding:.18rem .6rem;border-radius:2px;font-size:.65rem;font-weight:500;white-space:nowrap;font-family:'Outfit',sans-serif;letter-spacing:.04em}
+.mat-mentor{background:var(--sage-lt);color:var(--sage)}
+.mat-inter{background:var(--teal-lt);color:var(--teal)}
+.mat-init{background:var(--rose-lt);color:var(--rose)}
+.mat-unknown{background:var(--bg2);color:var(--muted)}
+
+/* ── STATS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:2rem}
+.stat-card{background:var(--surface);padding:1.5rem 1.25rem}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:2.5rem;color:var(--ink);line-height:1;font-weight:600}
+.stat-label{font-size:.62rem;color:var(--faint);text-transform:uppercase;letter-spacing:.14em;margin-top:.4rem;font-family:'JetBrains Mono',monospace}
+
+/* ── PATTERNS ── */
+.pattern-title{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:.75rem}
+.tag-cloud{display:flex;flex-wrap:wrap;gap:.35rem}
+.tag{display:inline-block;padding:.25rem .7rem;border-radius:2px;font-size:.75rem;border:1px solid;font-weight:400}
+.tag-gold{background:var(--gold-lt);color:var(--gold);border-color:#DFC878}
+.tag-rose{background:var(--rose-lt);color:var(--rose);border-color:#D09090}
+.tag-sage{background:var(--sage-lt);color:var(--sage);border-color:#90C090}
+
+/* ── MEMBER CARDS ── */
+.view-toggle{display:flex;gap:.35rem}
+.member-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1px;background:var(--border)}
+.member-card{background:var(--surface);padding:1.5rem;transition:background .15s;position:relative}
+.member-card:hover{background:var(--bg)}
+.member-card::after{content:'';position:absolute;top:0;left:0;width:3px;height:100%}
+.member-card.mc-mentor::after{background:var(--sage)}
+.member-card.mc-inter::after{background:var(--teal)}
+.member-card.mc-init::after{background:var(--rose)}
+.member-card.mc-unknown::after{background:var(--border)}
+.mc-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1rem;gap:.5rem}
+.mc-name{font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:var(--ink);font-weight:600;line-height:1.2}
+.mc-num{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--faint);margin-top:.2rem}
+.mc-field{margin-bottom:.7rem}
+.mc-label{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:.2rem}
+.mc-value{font-size:.82rem;color:var(--text);line-height:1.45;font-weight:400}
+.mc-divider{height:1px;background:var(--border);margin:.85rem 0}
+.mc-challenge{font-size:.78rem;color:var(--rose);line-height:1.45;font-style:italic;font-family:'Cormorant Garamond',serif;font-size:.9rem}
+.mc-opportunity{font-size:.78rem;color:var(--teal);line-height:1.45;font-family:'Cormorant Garamond',serif;font-size:.9rem}
+
+/* ── CONNECTIONS ── */
+.match-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem 1.5rem;margin-bottom:.75rem;display:grid;grid-template-columns:1fr 48px 1fr;align-items:center;gap:1rem}
+.match-name{font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--ink);font-weight:600}
+.match-role{font-size:.7rem;color:var(--muted);margin-top:.2rem;font-family:'Outfit',sans-serif}
+.match-arrow{color:var(--border2);font-size:1.4rem;text-align:center}
+.match-reason{font-size:.78rem;color:var(--muted);margin-top:.85rem;font-style:italic;border-top:1px solid var(--border);padding-top:.7rem;grid-column:1/-1;font-family:'Cormorant Garamond',serif;font-size:.92rem;line-height:1.5}
+
+/* ── SPECIALTY MAP ── */
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.spec-card{background:var(--surface);padding:1.25rem;cursor:pointer;transition:background .15s}
+.spec-card:hover,.spec-card.active{background:var(--bg)}
+.spec-name{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:600;color:var(--ink);margin-bottom:.3rem}
+.spec-count{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--faint)}
+.spec-member-chip{display:inline-block;background:var(--bg2);border-radius:2px;padding:.15rem .5rem;font-size:.68rem;color:var(--muted);margin:.15rem;font-family:'Outfit',sans-serif}
+.progress-track{height:2px;background:var(--border);margin-top:.6rem}
+.progress-fill{height:100%;background:var(--gold);transition:width .4s}
+
+/* ── REPORT ── */
+.report-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:2rem;font-size:.88rem;line-height:1.9;color:var(--text);white-space:pre-wrap;max-height:640px;overflow-y:auto;font-family:'Outfit',sans-serif;font-weight:300}
+
+/* ── WORKSPACE MODAL ── */
+.ws-modal{max-width:640px}
+.ws-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.75rem;margin:.75rem 0;max-height:380px;overflow-y:auto}
+.ws-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.ws-card:hover,.ws-card.ws-active{border-color:var(--gold);background:var(--gold-lt)}
+.ws-card-color{width:100%;height:3px;margin-bottom:.85rem}
+.ws-card-name{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:600;color:var(--ink);margin-bottom:.3rem}
+.ws-card-meta{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);line-height:1.7}
+.ws-card-del{position:absolute;top:.5rem;right:.5rem;background:none;border:none;cursor:pointer;color:var(--faint);font-size:.7rem;padding:.15rem .3rem;border-radius:2px;opacity:0;transition:all .15s}
+.ws-card:hover .ws-card-del{opacity:1}
+.ws-card-del:hover{background:var(--rose-lt);color:var(--rose)}
+.ws-new-form{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;margin-top:.75rem}
+.ws-new-title{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:600;color:var(--ink);margin-bottom:.85rem}
+.color-picker{display:flex;gap:.5rem;margin-bottom:.75rem}
+.color-dot{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0}
+.color-dot:hover,.color-dot.selected{border-color:var(--ink);transform:scale(1.2)}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(10,8,6,.65);display:flex;align-items:center;justify-content:center;z-index:100;padding:2rem;backdrop-filter:blur(2px)}
+.modal{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:2rem;width:100%;max-width:460px;box-shadow:0 24px 80px rgba(0,0,0,.15)}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;color:var(--ink);margin-bottom:.35rem;letter-spacing:-.01em}
+.modal-sub{font-size:.8rem;color:var(--muted);margin-bottom:1.4rem;line-height:1.6;font-weight:300}
+.input{width:100%;padding:.6rem .85rem;border:1px solid var(--border);border-radius:var(--r);font-family:'Outfit',sans-serif;font-size:.85rem;background:var(--bg);color:var(--text);outline:none;margin-bottom:.6rem;transition:border-color .2s;font-weight:400}
+.input:focus{border-color:var(--gold)}
+.input-hint{font-size:.72rem;color:var(--muted);margin-bottom:1rem;line-height:1.6;font-weight:300}
+.modal-actions{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.25rem}
+.provider-tabs{display:flex;gap:.4rem;margin-bottom:1.25rem}
+.provider-tab{padding:.35rem .9rem;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;font-size:.72rem;background:none;color:var(--muted);transition:all .2s;font-family:'Outfit',sans-serif;font-weight:500}
+.provider-tab.active{background:var(--ink);border-color:var(--ink);color:#F5F0E8}
+
+/* ── LOAD MODAL ── */
+.load-modal{max-width:520px}
+.session-list{max-height:340px;overflow-y:auto;margin:.5rem 0}
+.session-item{display:flex;align-items:center;gap:.75rem;padding:.85rem 1rem;border:1px solid var(--border);border-radius:var(--r);margin-bottom:.4rem;cursor:pointer;transition:all .2s;background:var(--bg)}
+.session-item:hover{border-color:var(--gold);background:var(--gold-lt)}
+.session-item-name{font-size:.88rem;font-weight:500;color:var(--ink)}
+.session-item-meta{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);margin-top:.2rem}
+.session-item-del{background:none;border:none;cursor:pointer;color:var(--faint);padding:.2rem .4rem;border-radius:2px;font-size:.75rem;transition:all .15s}
+.session-item-del:hover{background:var(--rose-lt);color:var(--rose)}
+.empty-sessions{text-align:center;padding:2rem;color:var(--muted);font-size:.82rem;font-weight:300}
+
+/* ── EMPTY STATES ── */
+.empty{text-align:center;padding:4rem 2rem;color:var(--muted)}
+.empty-icon{font-size:2rem;margin-bottom:.75rem;opacity:.3}
+.empty-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--ink);margin-bottom:.5rem;font-weight:600}
+.empty p{font-size:.82rem;font-weight:300;line-height:1.6}
+
+/* ── LAYOUT HELPERS ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:800px){.grid-2{grid-template-columns:1fr}}
+.flex-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.mt1{margin-top:.5rem}.mt2{margin-top:1rem}.mt3{margin-top:1.75rem}
+.mb1{margin-bottom:.5rem}.mb2{margin-bottom:1rem}
+.hidden{display:none!important}
+
+/* ── SECTION HEADER ── */
+.section-eyebrow{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-bottom:.4rem}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:600;color:var(--ink);margin-bottom:1.5rem;letter-spacing:-.01em}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="header-logo">🌐</div>
+      <div>
+        <div class="header-title">Community<br>Intelligence</div>
+        <div class="header-sub">Análise de Comunidades de Prática</div>
+      </div>
+    </div>
+    <button class="api-btn" id="apiBtn" onclick="openModal()">⚙ Configurar API Key</button>
+  </header>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showTab('import')">⬆ Importar</button>
+    <button class="nav-btn" onclick="showTab('members')">◉ Membros <span class="badge hidden" id="badge-members">0</span></button>
+    <button class="nav-btn" onclick="showTab('patterns')">◈ Padrões</button>
+    <button class="nav-btn" onclick="showTab('connections')">⊛ Conexões <span class="badge hidden" id="badge-connections">0</span></button>
+    <button class="nav-btn" onclick="showTab('map')">⊞ Especialidades</button>
+    <button class="nav-btn" onclick="showTab('report')">◧ Relatório</button>
+  </nav>
+
+  <!-- WORKSPACE BAR -->
+  <div class="workspace-bar">
+    <span class="ws-label">Comunidade</span>
+    <select class="ws-select" id="wsSelect" onchange="switchWorkspace(this.value)">
+      <option value="">— Selecione ou crie —</option>
+    </select>
+    <div class="ws-chip" id="wsChip" style="display:none">
+      <div class="ws-chip-dot" id="wsChipDot"></div>
+      <span id="wsChipName">—</span>
+    </div>
+    <button class="btn-ws btn-ws-new" onclick="openWsModal()">＋ Nova Comunidade</button>
+    <button class="btn-ws" onclick="openWsModal(true)">⊞ Gerenciar</button>
+    <div style="flex:1"></div>
+    <span id="wsAnalysisCount" style="font-family:'DM Mono',monospace;font-size:.68rem;color:#6A5E50"></span>
+  </div>
+
+  <!-- SESSION BAR -->
+  <div class="session-bar">
+    <span class="session-label">Sessão:</span>
+    <span class="session-name" id="sessionName">Nenhuma análise carregada</span>
+    <div style="flex:1"></div>
+    <button class="btn-sm btn-sm-load" onclick="openLoadModal()">📂 Carregar</button>
+    <button class="btn-sm btn-sm-save" id="btnSave" onclick="saveSession()" disabled>💾 Salvar</button>
+    <button class="btn-sm btn-sm-load" id="btnExport" onclick="exportSession()">⬇ Exportar .json</button>
+    <label class="btn-sm btn-sm-load" style="cursor:pointer" title="Importar arquivo .json de outro dispositivo">⬆ Importar .json<input type="file" accept=".json" style="display:none" onchange="importSession(this)"></label>
+    <button class="btn-sm btn-sm-clear" onclick="clearSession()">✕ Limpar</button>
+  </div>
+
+  <main class="main">
+
+    <!-- IMPORT -->
+    <div id="tab-import">
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <div class="section-eyebrow">Input</div><div class="card-title">Documentos de Apresentação</div>
+            <div class="card-sub">Apresentações dos membros. Suporte para TXT, MD, DOCX e PDF.</div>
+            <div class="upload-zone" onclick="document.getElementById('fileInput').click()"
+              ondragover="event.preventDefault();this.classList.add('drag')"
+              ondragleave="this.classList.remove('drag')"
+              ondrop="handleDrop(event,'input')">
+              <div class="upload-icon">📂</div>
+              <div class="upload-label">Arraste arquivos ou clique para selecionar</div>
+              <div class="upload-formats">.txt · .md · .docx · .doc · .pdf</div>
+            </div>
+            <input type="file" id="fileInput" multiple accept=".txt,.md,.doc,.docx,.pdf" class="hidden" onchange="addFiles(this.files,'input')">
+            <div id="inputFileList" class="mt2"></div>
+          </div>
+          <div class="card mt2">
+            <div class="section-eyebrow">Referência</div><div class="card-title">Documentos Modelo</div>
+            <div class="card-sub">Outputs aprovados como modelo. Opcional.</div>
+            <div class="upload-zone" onclick="document.getElementById('fileRef').click()"
+              ondragover="event.preventDefault();this.classList.add('drag')"
+              ondragleave="this.classList.remove('drag')"
+              ondrop="handleDrop(event,'ref')">
+              <div class="upload-icon">🔖</div>
+              <div class="upload-label">Arraste referências ou clique</div>
+              <div class="upload-formats">.txt · .md · .docx · .pdf</div>
+            </div>
+            <input type="file" id="fileRef" multiple accept=".txt,.md,.doc,.docx,.pdf" class="hidden" onchange="addFiles(this.files,'ref')">
+            <div id="refFileList" class="mt2"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="section-eyebrow">Processamento</div><div class="card-title">Iniciar Análise</div>
+            <div class="card-sub">Processa documentos, extrai dados de membros, identifica padrões, gera conexões e relatório executivo.</div>
+            <div class="mb2">
+              <div class="pattern-title">Documentos carregados</div>
+              <div class="flex-row">
+                <span class="tag tag-gold" id="countInput">0 inputs</span>
+                <span class="tag" style="background:var(--teal-lt);color:var(--teal);border-color:#90CACA" id="countRef">0 referências</span>
+              </div>
+            </div>
+            <div class="mb2" style="font-size:.83rem;color:var(--muted);line-height:2.1">
+              ◆ Extração de 6 campos por membro<br>
+              ◆ Classificação de maturidade<br>
+              ◆ Padrões e técnicas comuns<br>
+              ◆ Pareamento mentor-iniciante<br>
+              ◆ Mapa de especialidades<br>
+              ◆ Relatório executivo
+            </div>
+            <button class="btn btn-primary" id="btnAnalyze" onclick="runAnalysis()" style="width:100%">▶ Iniciar Análise Completa</button>
+            <div id="statusBar" class="status-bar hidden mt2">
+              <div class="spinner"></div>
+              <span id="statusText">Processando...</span>
+            </div>
+            <div id="errorBar" class="error-bar hidden mt2" id="errorText"></div>
+          </div>
+
+          <div class="card mt2 hidden" id="resultSummary" style="border-top:3px solid var(--sage)">
+            <div class="card-title">✓ Análise Concluída</div>
+            <div class="stats-grid mt2">
+              <div class="stat-card"><div class="stat-num" id="sumMembers">0</div><div class="stat-label">Membros</div></div>
+              <div class="stat-card"><div class="stat-num" id="sumSpecs">0</div><div class="stat-label">Especialidades</div></div>
+              <div class="stat-card"><div class="stat-num" id="sumConn">0</div><div class="stat-label">Conexões</div></div>
+            </div>
+            <button class="btn btn-gold mt2" onclick="showTab('members')" style="width:100%">Ver Resultados →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEMBERS -->
+    <div id="tab-members" class="hidden">
+        <div id="members-empty" class="empty">
+        <div class="empty-icon">◉</div><div class="empty-title">Nenhum dado ainda</div>
+        <p>Importe documentos e inicie a análise.</p>
+      </div>
+      <div id="members-data" class="hidden">
+        <div class="flex-row mb2" style="flex-wrap:wrap;gap:.75rem">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;letter-spacing:-.01em" id="membersTitle">Membros</div>
+          <div class="flex-row" style="flex-wrap:wrap;gap:.4rem">
+            <button class="btn btn-gold" style="padding:.4rem .85rem;font-size:.72rem" onclick="filterMembers('all',this)">Todos</button>
+            <button class="btn btn-outline" style="padding:.4rem .85rem;font-size:.72rem" onclick="filterMembers('mentor',this)">Mentores</button>
+            <button class="btn btn-outline" style="padding:.4rem .85rem;font-size:.72rem" onclick="filterMembers('inter',this)">Intermediários</button>
+            <button class="btn btn-outline" style="padding:.4rem .85rem;font-size:.72rem" onclick="filterMembers('init',this)">Iniciantes</button>
+          </div>
+          <div class="view-toggle">
+            <button class="btn btn-outline" id="btnCards" style="padding:.4rem .85rem;font-size:.72rem" onclick="setView('cards')">⊞ Cards</button>
+            <button class="btn btn-gold" id="btnTable" style="padding:.4rem .85rem;font-size:.72rem" onclick="setView('table')">☰ Tabela</button>
+          </div>
+        </div>
+        <!-- TABLE VIEW -->
+        <div id="view-table" class="card"><div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Nome</th><th>Prática Principal</th><th>Especialidade</th><th>Maturidade</th><th>Maior Desafio</th><th>Oportunidade</th></tr></thead>
+            <tbody id="membersTable"></tbody>
+          </table>
+        </div></div>
+        <!-- CARDS VIEW -->
+        <div id="view-cards" class="hidden">
+          <div class="member-grid" id="membersCards"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATTERNS -->
+    <div id="tab-patterns" class="hidden">
+      <div id="patterns-empty" class="empty">
+        <div class="empty-icon">◈</div><div class="empty-title">Padrões não gerados</div>
+        <p>Execute a análise completa para identificar padrões.</p>
+      </div>
+      <div id="patterns-data" class="hidden">
+        <div class="stats-grid mb2" id="maturityStats"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="pattern-title">Técnicas Mais Comuns</div>
+            <div class="tag-cloud" id="tecnicas"></div>
+            <div class="mt3"><div class="pattern-title">Desafios Recorrentes</div><div class="tag-cloud" id="desafios"></div></div>
+          </div>
+          <div class="card">
+            <div class="pattern-title">Oportunidades de Colaboração</div>
+            <div class="tag-cloud mb2" id="oportunidades"></div>
+            <div class="pattern-title mt2">Insights da Comunidade</div>
+            <p id="insights" style="font-size:.85rem;color:var(--muted);line-height:1.7;font-style:italic"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONNECTIONS -->
+    <div id="tab-connections" class="hidden">
+      <div id="connections-empty" class="empty">
+        <div class="empty-icon">⊛</div><div class="empty-title">Conexões não geradas</div>
+        <p>Execute a análise para gerar recomendações de pareamento.</p>
+      </div>
+      <div id="connections-data" class="hidden">
+        <div class="section-eyebrow mb1">Conexões</div><div class="section-title">Pareamentos Recomendados</div>
+        <div id="connectionsList"></div>
+      </div>
+    </div>
+
+    <!-- MAP -->
+    <div id="tab-map" class="hidden">
+      <div id="map-empty" class="empty">
+        <div class="empty-icon">⊞</div><div class="empty-title">Mapa não disponível</div>
+        <p>Execute a análise para gerar o mapa de especialidades.</p>
+      </div>
+      <div id="map-data" class="hidden">
+        <div class="section-eyebrow mb1">Visualização</div><div class="section-title" id="mapTitle">Mapa de Especialidades</div>
+        <div class="map-grid" id="mapGrid"></div>
+      </div>
+    </div>
+
+    <!-- REPORT -->
+    <div id="tab-report" class="hidden">
+      <div id="report-empty" class="empty">
+        <div class="empty-icon">◧</div><div class="empty-title">Relatório não gerado</div>
+        <p>Execute a análise completa para gerar o relatório executivo.</p>
+      </div>
+      <div id="report-data" class="hidden">
+        <div class="flex-row mb2">
+          <div style="flex:1;font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;letter-spacing:-.01em">Relatório Executivo</div>
+          <button class="btn btn-outline" onclick="exportReport()">⬇ Exportar .txt</button>
+        </div>
+        <div class="report-box" id="reportContent"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL API KEY -->
+<div class="modal-bg hidden" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title">Configurar API Key</div>
+    <div class="modal-sub">Escolha um provedor e cole sua chave. A chave fica apenas na memória desta sessão — nunca é enviada a nenhum servidor externo além do provedor escolhido.</div>
+
+    <div class="provider-tabs">
+      <button class="provider-tab active" id="tab-groq" onclick="selectProvider('groq')">Groq (Grátis)</button>
+      <button class="provider-tab" id="tab-openai" onclick="selectProvider('openai')">OpenAI</button>
+      <button class="provider-tab" id="tab-anthropic" onclick="selectProvider('anthropic')">Anthropic</button>
+    </div>
+
+    <div id="provider-groq">
+      <input class="input" type="password" id="key-groq" placeholder="gsk_...">
+      <div class="input-hint">
+        ⚠️ <strong>Plano gratuito tem limite baixo</strong> (12k tokens/min) — pode falhar em documentos grandes.<br>
+        Para testes confiáveis, recomendamos <strong>OpenAI</strong> ou <strong>Anthropic</strong> (~$0,01 por análise).<br>
+        Crie em <strong>console.groq.com</strong> → API Keys. Modelo: <code>llama-3.3-70b-versatile</code>
+      </div>
+    </div>
+    <div id="provider-openai" class="hidden">
+      <input class="input" type="password" id="key-openai" placeholder="sk-...">
+      <div class="input-hint">Crie sua chave em <strong>platform.openai.com</strong> → API Keys. Modelo: <code>gpt-4o-mini</code></div>
+    </div>
+    <div id="provider-anthropic" class="hidden">
+      <input class="input" type="password" id="key-anthropic" placeholder="sk-ant-...">
+      <div class="input-hint">Crie sua chave em <strong>console.anthropic.com</strong> → API Keys. Modelo: <code>claude-haiku-4-5-20251001</code></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveApiKey()">Salvar e Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- WORKSPACE MODAL -->
+<div class="modal-bg hidden" id="wsModal" onclick="if(event.target===this)closeWsModal()">
+  <div class="modal ws-modal">
+    <div class="modal-title">Comunidades</div>
+    <div class="modal-sub">Cada comunidade tem seu próprio histórico de análises. Alterne entre elas sem perder dados.</div>
+    <div class="ws-grid" id="wsGrid"></div>
+    <div class="ws-new-form" id="wsNewForm">
+      <div class="ws-new-title">Nova Comunidade</div>
+      <input class="input" id="wsNameInput" placeholder="Ex: Comunidade Prática Meditação SP" maxlength="60">
+      <input class="input" id="wsDescInput" placeholder="Descrição opcional (gestor, objetivo...)" maxlength="100">
+      <div style="font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted);margin-bottom:.5rem">COR</div>
+      <div class="color-picker" id="colorPicker"></div>
+      <div class="modal-actions" style="margin-top:.75rem">
+        <button class="btn btn-outline" onclick="document.getElementById('wsNewForm').style.display='none'">Cancelar</button>
+        <button class="btn btn-primary" onclick="createWorkspace()">Criar Comunidade</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeWsModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOAD MODAL -->
+<div class="modal-bg hidden" id="loadModal" onclick="if(event.target===this)closeLoadModal()">
+  <div class="modal load-modal">
+    <div class="modal-title">Carregar Análise Salva</div>
+    <div class="modal-sub">Selecione uma análise para restaurar todos os dados extraídos.</div>
+    <div class="session-list" id="sessionList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeLoadModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let inputFiles=[], refFiles=[], allMembers=[], patternsData=null, connectionsData=[], reportText='';
+let apiConfig = { provider: 'groq', key: '' };
+let currentProvider = 'groq';
+
+// ── Modal ──────────────────────────────────────────────────────────────────
+function openModal() {
+  document.getElementById('modal').classList.remove('hidden');
+  const inp = document.getElementById('key-' + currentProvider);
+  if(inp) { inp.value = apiConfig.key || ''; inp.focus(); }
+}
+function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+function selectProvider(p) {
+  currentProvider = p;
+  ['groq','openai','anthropic'].forEach(x => {
+    document.getElementById('provider-'+x).classList.toggle('hidden', x!==p);
+    document.getElementById('tab-'+x).classList.toggle('active', x===p);
+  });
+}
+function saveApiKey() {
+  const key = document.getElementById('key-'+currentProvider).value.trim();
+  if(!key) { alert('Cole sua API key primeiro.'); return; }
+  apiConfig = { provider: currentProvider, key };
+  const btn = document.getElementById('apiBtn');
+  btn.textContent = '✓ ' + currentProvider.toUpperCase() + ' Configurado';
+  btn.classList.add('configured');
+  closeModal();
+}
+
+// ── Tab nav ────────────────────────────────────────────────────────────────
+function showTab(name) {
+  ['import','members','patterns','connections','map','report'].forEach(t =>
+    document.getElementById('tab-'+t).classList.add('hidden'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.remove('hidden');
+  const idx = ['import','members','patterns','connections','map','report'].indexOf(name);
+  document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+}
+
+// ── Files ──────────────────────────────────────────────────────────────────
+function fmtSize(b){return b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/1048576).toFixed(1)+'MB'}
+function fileIcon(n){const e=n.split('.').pop().toLowerCase();return e==='pdf'?'📄':['doc','docx'].includes(e)?'📝':'📃'}
+function matClass(s){
+  if(!s) return 'mat-unknown';
+  const v=String(s).toLowerCase();
+  if(v.includes('mentor')||v.includes('avan')||v.includes('sênior')||v.includes('senior')||v.includes('expert')) return 'mat-mentor';
+  if(v.includes('inter')||v.includes('médio')||v.includes('medio')) return 'mat-inter';
+  if(v.includes('inic')||v.includes('júnior')||v.includes('junior')||v.includes('begin')) return 'mat-init';
+  return 'mat-unknown';
+}
+function handleDrop(e,type){e.preventDefault();e.currentTarget.classList.remove('drag');addFiles(e.dataTransfer.files,type)}
+function addFiles(files,type){
+  const ok=/\.(txt|md|doc|docx|pdf)$/i;
+  const arr=Array.from(files).filter(f=>ok.test(f.name));
+  if(type==='input'){inputFiles=[...inputFiles,...arr];renderList('inputFileList',inputFiles,'input')}
+  else{refFiles=[...refFiles,...arr];renderList('refFileList',refFiles,'ref')}
+  updateCounts();
+}
+function removeFile(type,i){
+  if(type==='input'){inputFiles.splice(i,1);renderList('inputFileList',inputFiles,'input')}
+  else{refFiles.splice(i,1);renderList('refFileList',refFiles,'ref')}
+  updateCounts();
+}
+function renderList(id,files,type){
+  document.getElementById(id).innerHTML=files.map((f,i)=>`
+    <div class="file-item">
+      <span class="file-icon">${fileIcon(f.name)}</span>
+      <span class="file-name">${f.name}</span>
+      <span class="file-size">${fmtSize(f.size)}</span>
+      <button class="file-remove" onclick="removeFile('${type}',${i})">✕</button>
+    </div>`).join('');
+}
+function updateCounts(){
+  document.getElementById('countInput').textContent=inputFiles.length+' inputs';
+  document.getElementById('countRef').textContent=refFiles.length+' referências';
+}
+
+// ── Read file ──────────────────────────────────────────────────────────────
+async function readFileText(file){
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(['txt','md'].includes(ext)) return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(file)});
+  if(['doc','docx'].includes(ext)) return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=async e=>{try{const result=await mammoth.extractRawText({arrayBuffer:e.target.result});res(result.value)}catch(err){rej(err)}};
+    r.onerror=rej;r.readAsArrayBuffer(file)});
+  if(ext==='pdf') return `[PDF: ${file.name} — converta para .txt para melhor extração]`;
+  return `[Arquivo: ${file.name}]`;
+}
+
+// ── AI Call ────────────────────────────────────────────────────────────────
+async function callAI(system, user) {
+  const {provider, key} = apiConfig;
+  if(!key) throw new Error('Configure a API key primeiro (botão no topo).');
+
+  if(provider === 'groq') {
+    const MAX_ATTEMPTS = 8;
+    // Esperas progressivas: 3s, 6s, 10s, 15s, 20s, 30s, 45s, 60s
+    const waits = [3000, 6000, 10000, 15000, 20000, 30000, 45000, 60000];
+    for(let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+        body:JSON.stringify({
+          model:'llama-3.3-70b-versatile',
+          max_tokens:900,
+          messages:[{role:'system',content:system},{role:'user',content:user}]
+        })
+      });
+
+      // Rate limit — sempre espera e tenta de novo
+      if(res.status === 429) {
+        const errData = await res.json().catch(()=>({}));
+        const msg = errData?.error?.message || '';
+        // Tenta extrair tempo sugerido pelo Groq
+        const matchMs = msg.match(/try again in ([\d.]+)ms/);
+        const matchS  = msg.match(/try again in ([\d.]+)s/);
+        let waitMs;
+        if(matchMs) waitMs = Math.ceil(parseFloat(matchMs[1])) + 1000;
+        else if(matchS) waitMs = Math.ceil(parseFloat(matchS[1]) * 1000) + 1000;
+        else waitMs = waits[attempt] || 60000;
+
+        const secs = Math.ceil(waitMs/1000);
+        setStatus(`⏳ Limite da API atingido — aguardando ${secs}s (${attempt+1}/${MAX_ATTEMPTS})...`);
+        await new Promise(r => setTimeout(r, waitMs));
+        continue;
+      }
+
+      if(!res.ok) {
+        const e = await res.json().catch(()=>({}));
+        throw new Error(e?.error?.message || 'Erro Groq HTTP ' + res.status);
+      }
+      const d = await res.json();
+      return d.choices[0].message.content;
+    }
+    throw new Error('Rate limit persistente após várias tentativas. Aguarde 2 minutos e tente novamente.');
+  }
+
+  if(provider === 'openai') {
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:'gpt-4o-mini',max_tokens:4000,
+        messages:[{role:'system',content:system},{role:'user',content:user}]})
+    });
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||'Erro OpenAI HTTP '+res.status)}
+    const d=await res.json();return d.choices[0].message.content;
+  }
+
+  if(provider === 'anthropic') {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:4000,
+        system,messages:[{role:'user',content:user}]})
+    });
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||'Erro Anthropic HTTP '+res.status)}
+    const d=await res.json();return d.content[0].text;
+  }
+}
+
+function setStatus(msg){const b=document.getElementById('statusBar');b.classList.toggle('hidden',!msg);if(msg)document.getElementById('statusText').textContent=msg}
+function setError(msg){const b=document.getElementById('errorBar');b.classList.toggle('hidden',!msg);if(msg)b.textContent='⚠ '+msg}
+
+// ── Analysis ───────────────────────────────────────────────────────────────
+async function runAnalysis(){
+  if(!apiConfig.key){openModal();return}
+  if(inputFiles.length===0){alert('Adicione pelo menos um documento de input.');return}
+  const btn=document.getElementById('btnAnalyze');
+  btn.disabled=true; setError('');
+  try {
+    setStatus('Lendo documentos...');
+    const texts=await Promise.all(inputFiles.map(async f=>`=== DOCUMENTO: ${f.name} ===\n${await readFileText(f)}`));
+    const combined=texts.join('\n\n');
+    const refTexts=await Promise.all(refFiles.map(async f=>`=== REFERÊNCIA: ${f.name} ===\n${await readFileText(f)}`));
+    const refCombined=refTexts.length>0?'\n\nREFERÊNCIAS:\n'+refTexts.join('\n\n'):'';
+
+    // Divide documento em lotes de 4500 chars para respeitar limite gratuito Groq
+    const LOTE = 3000;
+    const refTrunc = refCombined.length > 600 ? refCombined.slice(0,600)+'...' : refCombined;
+
+    function dividirEmLotes(texto, tamanho) {
+      const lotes = [];
+      // Tenta quebrar em separadores naturais (membros geralmente separados por linhas em branco ou numeração)
+      const partes = texto.split(/\n(?=\s*\d+[\.\-\)]|\s*Nome:|\s*===|\n\n)/);
+      let loteAtual = '';
+      for (const parte of partes) {
+        if ((loteAtual + parte).length > tamanho && loteAtual.length > 0) {
+          lotes.push(loteAtual.trim());
+          loteAtual = parte;
+        } else {
+          loteAtual += '\n' + parte;
+        }
+      }
+      if (loteAtual.trim()) lotes.push(loteAtual.trim());
+      // Se só gerou 1 lote mas ainda é grande, divide forçadamente
+      if (lotes.length === 1 && lotes[0].length > tamanho) {
+        lotes.length = 0;
+        for (let i = 0; i < texto.length; i += tamanho) lotes.push(texto.slice(i, i+tamanho));
+      }
+      return lotes;
+    }
+
+    const lotes = dividirEmLotes(combined, LOTE);
+    let parsed = [];
+
+    for (let i = 0; i < lotes.length; i++) {
+      setStatus(`Analisando membros... lote ${i+1} de ${lotes.length}`);
+      const raw = await callAI(
+        'Extraia dados estruturados. Retorne APENAS JSON válido, sem markdown, sem backticks.',
+        `Extraia TODOS os membros deste trecho. Retorne APENAS array JSON.
+Campos: "nome","pratica","especialidade","maturidade","desafio","oportunidade"
+Se não houver membros neste trecho, retorne [].
+${i===0 ? refTrunc : ''}
+TRECHO ${i+1}/${lotes.length}:
+${lotes[i]}`
+      );
+      try {
+        const c = raw.replace(/\`\`\`json|\`\`\`/g,'').trim();
+        const arr = JSON.parse(c);
+        if (Array.isArray(arr)) parsed = [...parsed, ...arr];
+        else if (arr && arr.nome) parsed.push(arr);
+      } catch(e) {}
+      // Pequena pausa entre lotes para não estourar TPM do plano gratuito
+      if (i < lotes.length - 1) await new Promise(r => setTimeout(r, 7000));
+    }
+
+    // Garante que todos os campos são strings e remove duplicatas
+    parsed = parsed.map(m => ({
+      nome: String(m.nome||'').trim(),
+      pratica: String(m.pratica||'').trim(),
+      especialidade: String(m.especialidade||'').trim(),
+      maturidade: String(m.maturidade||'').trim(),
+      desafio: String(m.desafio||'').trim(),
+      oportunidade: String(m.oportunidade||'').trim(),
+    }));
+    const vistos = new Set();
+    parsed = parsed.filter(m => {
+      const chave = m.nome.toLowerCase();
+      if (!chave || vistos.has(chave)) return false;
+      vistos.add(chave);
+      return true;
+    });
+    allMembers = parsed;
+    setStatus(`✓ ${parsed.length} membros extraídos. Gerando análises...`);
+    await new Promise(r => setTimeout(r, 1000));
+
+    // Versão compacta para as próximas chamadas (menos tokens)
+    const membrosMin=parsed.map(m=>({n:m.nome,p:m.pratica,e:m.especialidade,m:m.maturidade,d:m.desafio,o:m.oportunidade}));
+    const membrosJSON=JSON.stringify(membrosMin);
+
+    if(parsed.length>0){
+      setStatus('Identificando padrões... (2/4)');
+      const pRaw=await callAI('Analista de comunidades. Retorne apenas JSON válido sem markdown.',
+        `Retorne JSON com padrões da comunidade:
+{"tecnicas_comuns":["..."],"desafios_recorrentes":["..."],"distribuicao_maturidade":{"Iniciante":0,"Intermediário":0,"Mentor/Avançado":0},"oportunidades_colaboracao":["..."],"insights":"resumo em 2 frases"}
+Membros: ${membrosJSON}`);
+      try{patternsData=JSON.parse(pRaw.replace(/```json|```/g,'').trim())}catch(e){patternsData=null}
+
+      setStatus('Gerando conexões... (3/4)');
+      const cRaw=await callAI('Especialista em comunidades. Retorne apenas JSON sem markdown.',
+        `Crie até ${Math.min(5,Math.floor(parsed.length/2))} pareamentos mentor-iniciante.
+Array JSON: [{"mentor_nome":"...","mentor_especialidade":"...","iniciante_nome":"...","iniciante_especialidade":"...","razao":"1 frase"}]
+Membros: ${membrosJSON}`);
+      try{const a=JSON.parse(cRaw.replace(/```json|```/g,'').trim());connectionsData=Array.isArray(a)?a:[]}catch(e){connectionsData=[]}
+
+      setStatus('Gerando relatório... (4/4)');
+      reportText=await callAI('Analista sênior de comunidades. Escreva em português, de forma concisa.',
+        `Relatório executivo da comunidade. Inclua: Resumo | Perfil | Maturidade | Padrões | Desafios | Oportunidades | Recomendações.
+Membros: ${membrosJSON}`);
+    }
+
+    renderMembers('all'); renderPatterns(); renderConnections(); renderMap(); renderReport();
+    const sm=buildSpecMap();
+    document.getElementById('sumMembers').textContent=parsed.length;
+    document.getElementById('sumSpecs').textContent=Object.keys(sm).length;
+    document.getElementById('sumConn').textContent=connectionsData.length;
+    document.getElementById('resultSummary').classList.remove('hidden');
+    const bm=document.getElementById('badge-members');bm.textContent=parsed.length;bm.classList.remove('hidden');
+    if(connectionsData.length>0){const bc=document.getElementById('badge-connections');bc.textContent=connectionsData.length;bc.classList.remove('hidden')}
+    setStatus(''); enableSave(null); showTab('members');
+  } catch(err){setStatus('');setError(err.message)}
+  finally{btn.disabled=false}
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function buildSpecMap(){return allMembers.reduce((a,m)=>{const k=m.especialidade||m.pratica||'N/D';if(!a[k])a[k]=[];a[k].push(m.nome);return a},{})}
+
+function renderMembers(filter){
+  if(!allMembers.length) return;
+  document.getElementById('members-empty').classList.add('hidden');
+  document.getElementById('members-data').classList.remove('hidden');
+  let f=allMembers;
+  if(filter==='mentor') f=allMembers.filter(m=>matClass(m.maturidade)==='mat-mentor');
+  else if(filter==='inter') f=allMembers.filter(m=>matClass(m.maturidade)==='mat-inter');
+  else if(filter==='init') f=allMembers.filter(m=>matClass(m.maturidade)==='mat-init');
+  document.getElementById('membersTitle').textContent=f.length+' Membros'+(filter!=='all'?' (filtrado)':'');
+
+  // TABLE
+  document.getElementById('membersTable').innerHTML=f.map((m,i)=>`
+    <tr>
+      <td style="font-family:'DM Mono',monospace;font-size:.7rem;color:var(--muted)">${String(i+1).padStart(2,'0')}</td>
+      <td style="font-weight:500;white-space:nowrap">${m.nome||'—'}</td>
+      <td>${m.pratica||'—'}</td><td>${m.especialidade||'—'}</td>
+      <td><span class="mat-badge ${matClass(m.maturidade)}">${m.maturidade||'N/D'}</span></td>
+      <td style="max-width:200px;font-size:.78rem">${m.desafio||'—'}</td>
+      <td style="max-width:200px;font-size:.78rem;color:var(--teal)">${m.oportunidade||'—'}</td>
+    </tr>`).join('');
+
+  // CARDS
+  const mc = m => matClass(m.maturidade).replace('mat-','mc-');
+  document.getElementById('membersCards').innerHTML=f.map((m,i)=>`
+    <div class="member-card ${mc(m)}">
+      <div class="mc-header">
+        <div>
+          <div class="mc-name">${m.nome||'—'}</div>
+          <div class="mc-num">#${String(i+1).padStart(2,'0')}</div>
+        </div>
+        <span class="mat-badge ${matClass(m.maturidade)}">${m.maturidade||'N/D'}</span>
+      </div>
+      <div class="mc-field">
+        <div class="mc-label">Prática Principal</div>
+        <div class="mc-value">${m.pratica||'—'}</div>
+      </div>
+      <div class="mc-field">
+        <div class="mc-label">Especialidade</div>
+        <div class="mc-value">${m.especialidade||'—'}</div>
+      </div>
+      <div class="mc-divider"></div>
+      <div class="mc-field">
+        <div class="mc-label">⚠ Desafio</div>
+        <div class="mc-challenge">${m.desafio||'—'}</div>
+      </div>
+      <div class="mc-field" style="margin-bottom:0">
+        <div class="mc-label">✦ Oportunidade</div>
+        <div class="mc-opportunity">${m.oportunidade||'—'}</div>
+      </div>
+    </div>`).join('');
+
+  // Default: show cards
+  setView(currentView);
+}
+
+let currentView = 'cards';
+let currentFilter = 'all';
+
+function setView(view) {
+  currentView = view;
+  document.getElementById('view-table').classList.toggle('hidden', view !== 'table');
+  document.getElementById('view-cards').classList.toggle('hidden', view !== 'cards');
+  document.getElementById('btnTable').classList.toggle('btn-gold', view === 'table');
+  document.getElementById('btnTable').classList.toggle('btn-outline', view !== 'table');
+  document.getElementById('btnCards').classList.toggle('btn-gold', view === 'cards');
+  document.getElementById('btnCards').classList.toggle('btn-outline', view !== 'cards');
+}
+
+function filterMembers(type,btn){
+  currentFilter = type;
+  document.querySelectorAll('#members-data .flex-row:first-child .btn').forEach(b=>{b.classList.remove('btn-gold');b.classList.add('btn-outline')});
+  btn.classList.remove('btn-outline');btn.classList.add('btn-gold');
+  renderMembers(type);
+}
+
+function renderPatterns(){
+  if(!patternsData) return;
+  document.getElementById('patterns-empty').classList.add('hidden');
+  document.getElementById('patterns-data').classList.remove('hidden');
+  const colors=['var(--gold)','var(--teal)','var(--sage)'];
+  document.getElementById('maturityStats').innerHTML=Object.entries(patternsData.distribuicao_maturidade||{}).map(([k,v],i)=>
+    `<div class="stat-card" style="border-top-color:${colors[i%3]}"><div class="stat-num">${v}</div><div class="stat-label">${k}</div></div>`).join('');
+  document.getElementById('tecnicas').innerHTML=(patternsData.tecnicas_comuns||[]).map(t=>`<span class="tag tag-gold">${t}</span>`).join('');
+  document.getElementById('desafios').innerHTML=(patternsData.desafios_recorrentes||[]).map(d=>`<span class="tag tag-rose">${d}</span>`).join('');
+  document.getElementById('oportunidades').innerHTML=(patternsData.oportunidades_colaboracao||[]).map(o=>`<span class="tag tag-sage">${o}</span>`).join('');
+  document.getElementById('insights').textContent=patternsData.insights||'';
+}
+
+function renderConnections(){
+  if(!connectionsData.length) return;
+  document.getElementById('connections-empty').classList.add('hidden');
+  document.getElementById('connections-data').classList.remove('hidden');
+  document.getElementById('connectionsList').innerHTML=connectionsData.map(c=>`
+    <div class="match-card">
+      <div style="text-align:right"><div class="match-name">${c.mentor_nome||''}</div>
+        <div class="match-role"><span class="mat-badge mat-mentor">Mentor</span> ${c.mentor_especialidade||''}</div></div>
+      <div class="match-arrow">⇄</div>
+      <div><div class="match-name">${c.iniciante_nome||''}</div>
+        <div class="match-role"><span class="mat-badge mat-init">Iniciante</span> ${c.iniciante_especialidade||''}</div></div>
+      ${c.razao?`<div class="match-reason">💡 ${c.razao}</div>`:''}
+    </div>`).join('');
+}
+
+function renderMap(){
+  if(!allMembers.length) return;
+  const sm=buildSpecMap();
+  document.getElementById('map-empty').classList.add('hidden');
+  document.getElementById('map-data').classList.remove('hidden');
+  document.getElementById('mapTitle').textContent=`Mapa de Especialidades — ${Object.keys(sm).length} áreas`;
+  document.getElementById('mapGrid').innerHTML=Object.entries(sm).sort((a,b)=>b[1].length-a[1].length).map(([spec,members])=>`
+    <div class="spec-card" onclick="toggleSpec(this)">
+      <div class="spec-name">${spec}</div>
+      <div class="spec-count">${members.length} membro${members.length!==1?'s':''}</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${(members.length/allMembers.length*100).toFixed(0)}%"></div></div>
+      <div class="spec-members mt1 hidden">${members.map(n=>`<span class="spec-member-chip">${n}</span>`).join('')}</div>
+    </div>`).join('');
+}
+function toggleSpec(el){
+  const isActive=el.classList.contains('active');
+  document.querySelectorAll('.spec-card').forEach(c=>{c.classList.remove('active');c.querySelector('.spec-members').classList.add('hidden')});
+  if(!isActive){el.classList.add('active');el.querySelector('.spec-members').classList.remove('hidden')}
+}
+
+function renderReport(){
+  if(!reportText) return;
+  document.getElementById('report-empty').classList.add('hidden');
+  document.getElementById('report-data').classList.remove('hidden');
+  document.getElementById('reportContent').textContent=reportText;
+}
+function exportReport(){
+  const b=new Blob([reportText],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='relatorio-comunidade.txt';a.click();
+}
+
+// ── Workspace (Multi-Community) ───────────────────────────────────────────
+const WS_KEY = 'ci_workspaces';
+const WS_CURRENT = 'ci_current_workspace';
+const WS_COLORS = ['#B8860B','#2A6B6B','#8B3A3A','#4A6741','#6B4A8B','#2A5A8B','#8B6A2A','#3A6B5A'];
+
+let currentWsId = null;
+
+function getWorkspaces() {
+  try { return JSON.parse(localStorage.getItem(WS_KEY) || '[]'); } catch(e) { return []; }
+}
+function setWorkspaces(arr) { localStorage.setItem(WS_KEY, JSON.stringify(arr)); }
+function getCurrentWsId() { return localStorage.getItem(WS_CURRENT) || null; }
+function setCurrentWsId(id) { id ? localStorage.setItem(WS_CURRENT, id) : localStorage.removeItem(WS_CURRENT); }
+
+function initWorkspaces() {
+  // Init color picker
+  const cp = document.getElementById('colorPicker');
+  if(cp) {
+    cp.innerHTML = WS_COLORS.map((c,i) =>
+      `<div class="color-dot${i===0?' selected':''}" style="background:${c}" data-color="${c}" onclick="selectColor(this)"></div>`
+    ).join('');
+  }
+  // Restore last workspace
+  const savedId = getCurrentWsId();
+  if(savedId) {
+    const ws = getWorkspaces().find(w => w.id == savedId);
+    if(ws) { currentWsId = savedId; applyWorkspace(ws); }
+  }
+  renderWsSelect();
+}
+
+function selectColor(el) {
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function getSelectedColor() {
+  const sel = document.querySelector('.color-dot.selected');
+  return sel ? sel.dataset.color : WS_COLORS[0];
+}
+
+function createWorkspace() {
+  const name = document.getElementById('wsNameInput').value.trim();
+  if(!name) { alert('Digite um nome para a comunidade.'); return; }
+  const ws = {
+    id: Date.now(),
+    name,
+    desc: document.getElementById('wsDescInput').value.trim(),
+    color: getSelectedColor(),
+    createdAt: new Date().toISOString(),
+    analysisCount: 0,
+  };
+  const all = getWorkspaces();
+  all.unshift(ws);
+  setWorkspaces(all);
+  // Switch to new workspace
+  switchWorkspace(ws.id, ws);
+  document.getElementById('wsNameInput').value = '';
+  document.getElementById('wsDescInput').value = '';
+  renderWsGrid();
+  renderWsSelect();
+  closeWsModal();
+}
+
+function switchWorkspace(id, wsObj) {
+  if(!id) return;
+  id = parseInt(id);
+  const ws = wsObj || getWorkspaces().find(w => w.id === id);
+  if(!ws) return;
+  // Save current session to current workspace before switching
+  if(currentWsId && currentWsId !== id && allMembers.length) {
+    if(!confirm(`Trocar para "${ws.name}"? A sessão atual não salva será perdida.`)) return;
+  }
+  currentWsId = id;
+  setCurrentWsId(id);
+  applyWorkspace(ws);
+  // Load most recent analysis of this workspace
+  const sessions = getSessions().filter(s => s.wsId === id);
+  if(sessions.length) {
+    // Auto-load most recent
+    loadSessionData(sessions[0]);
+    document.getElementById('sessionName').textContent = sessions[0].name;
+  } else {
+    clearSessionData();
+  }
+  updateWsAnalysisCount();
+  renderWsSelect();
+}
+
+function applyWorkspace(ws) {
+  document.getElementById('wsChip').style.display = 'inline-flex';
+  document.getElementById('wsChipDot').style.background = ws.color;
+  document.getElementById('wsChipName').textContent = ws.name;
+  document.getElementById('wsSelect').value = ws.id;
+  // Update header color accent
+  document.querySelector('.workspace-bar').style.borderBottomColor = ws.color + '44';
+}
+
+function updateWsAnalysisCount() {
+  if(!currentWsId) return;
+  const count = getSessions().filter(s => s.wsId === currentWsId).length;
+  document.getElementById('wsAnalysisCount').textContent = count > 0 ? `${count} análise${count>1?'s':''} salva${count>1?'s':''}` : '';
+}
+
+function deleteWorkspace(id, e) {
+  e.stopPropagation();
+  const ws = getWorkspaces().find(w => w.id === id);
+  if(!ws) return;
+  const sessions = getSessions().filter(s => s.wsId === id);
+  if(!confirm(`Apagar "${ws.name}" e suas ${sessions.length} análise(s) salvas?`)) return;
+  setWorkspaces(getWorkspaces().filter(w => w.id !== id));
+  // Remove sessions of this workspace
+  setSessions(getSessions().filter(s => s.wsId !== id));
+  if(currentWsId === id) { currentWsId = null; setCurrentWsId(null); clearSessionData(); }
+  renderWsGrid(); renderWsSelect();
+}
+
+function renderWsSelect() {
+  const sel = document.getElementById('wsSelect');
+  const all = getWorkspaces();
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Selecione uma comunidade —</option>' +
+    all.map(w => `<option value="${w.id}" ${w.id==currentWsId?'selected':''}>${w.name}</option>`).join('');
+}
+
+function renderWsGrid() {
+  const all = getWorkspaces();
+  const grid = document.getElementById('wsGrid');
+  if(!all.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:1.5rem;color:var(--muted);font-size:.85rem">Nenhuma comunidade criada ainda.</div>';
+    return;
+  }
+  grid.innerHTML = all.map(ws => {
+    const sessions = getSessions().filter(s => s.wsId === ws.id);
+    const d = new Date(ws.createdAt);
+    const dateStr = `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+    return `
+    <div class="ws-card${ws.id==currentWsId?' ws-active':''}" onclick="switchWorkspace(${ws.id});closeWsModal()">
+      <div class="ws-card-color" style="background:${ws.color}"></div>
+      <button class="ws-card-del" onclick="deleteWorkspace(${ws.id},event)">🗑</button>
+      <div class="ws-card-name">${ws.name}</div>
+      <div class="ws-card-meta">
+        ${ws.desc ? ws.desc+'<br>' : ''}
+        📊 ${sessions.length} análise${sessions.length!==1?'s':''}<br>
+        📅 Criada em ${dateStr}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openWsModal(manage) {
+  renderWsGrid();
+  const form = document.getElementById('wsNewForm');
+  form.style.display = manage ? 'none' : 'block';
+  document.getElementById('wsModal').classList.remove('hidden');
+}
+function closeWsModal() { document.getElementById('wsModal').classList.add('hidden'); }
+
+// ── Save / Load Session ────────────────────────────────────────────────────
+const STORAGE_KEY = 'community_intelligence_sessions';
+
+function getSessions() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch(e) { return []; }
+}
+function setSessions(arr) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+}
+
+function saveSession() {
+  if(!allMembers.length) { alert('Nenhuma análise para salvar.'); return; }
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const dateStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+  const timeStr = `${pad(now.getHours())}h${pad(now.getMinutes())}`;
+  const autoName = `Análise ${dateStr} ${timeStr}`;
+  const name = prompt('Nome para esta análise:', autoName);
+  if(!name) return;
+
+  const session = {
+    id: Date.now(),
+    name: name.trim(),
+    date: now.toISOString(),
+    wsId: currentWsId || null,
+    members: allMembers,
+    patterns: patternsData,
+    connections: connectionsData,
+    report: reportText,
+    inputCount: inputFiles.length,
+  };
+
+  const sessions = currentWsId ? getSessions().filter(s => s.wsId === currentWsId) : getSessions();
+  // Substitui se mesmo nome
+  const idx = sessions.findIndex(s => s.name === session.name);
+  if(idx >= 0) sessions[idx] = session;
+  else sessions.unshift(session);
+  setSessions(sessions);
+
+  document.getElementById('sessionName').textContent = name;
+  updateWsAnalysisCount();
+  alert(`✓ Análise "${name}" salva com sucesso!`);
+}
+
+function loadSession(id) {
+  const sessions = getSessions();
+  const s = sessions.find(s => s.id === id);
+  if(!s) return;
+
+  allMembers = s.members || [];
+  patternsData = s.patterns || null;
+  connectionsData = s.connections || [];
+  reportText = s.report || '';
+
+  renderMembers('all');
+  renderPatterns();
+  renderConnections();
+  renderMap();
+  renderReport();
+
+  const sm = buildSpecMap();
+  document.getElementById('sumMembers').textContent = allMembers.length;
+  document.getElementById('sumSpecs').textContent = Object.keys(sm).length;
+  document.getElementById('sumConn').textContent = connectionsData.length;
+  document.getElementById('resultSummary').classList.remove('hidden');
+
+  const bm = document.getElementById('badge-members');
+  bm.textContent = allMembers.length; bm.classList.remove('hidden');
+  if(connectionsData.length > 0) {
+    const bc = document.getElementById('badge-connections');
+    bc.textContent = connectionsData.length; bc.classList.remove('hidden');
+  }
+
+  document.getElementById('sessionName').textContent = s.name;
+  document.getElementById('btnSave').disabled = false;
+  closeLoadModal();
+  showTab('members');
+}
+
+function deleteSession(id, e) {
+  e.stopPropagation();
+  if(!confirm('Apagar esta análise salva?')) return;
+  const sessions = getSessions().filter(s => s.id !== id);
+  setSessions(sessions);
+  renderSessionList();
+}
+
+function clearSessionData() {
+  allMembers = []; patternsData = null; connectionsData = []; reportText = '';
+  document.getElementById('sessionName').textContent = 'Nenhuma análise carregada';
+  document.getElementById('btnSave').disabled = true;
+  document.getElementById('resultSummary').classList.add('hidden');
+  document.getElementById('badge-members').classList.add('hidden');
+  document.getElementById('badge-connections').classList.add('hidden');
+  ['members','patterns','connections','map','report'].forEach(t => {
+    const empty = document.getElementById(t+'-empty');
+    const data = document.getElementById(t+'-data');
+    if(empty) empty.classList.remove('hidden');
+    if(data) data.classList.add('hidden');
+  });
+}
+
+function clearSession() {
+  if(allMembers.length && !confirm('Limpar a sessão atual? Os dados não salvos serão perdidos.')) return;
+  clearSessionData();
+  inputFiles = []; refFiles = [];
+  document.getElementById('inputFileList').innerHTML = '';
+  document.getElementById('refFileList').innerHTML = '';
+  updateCounts();
+  showTab('import');
+}
+
+function renderSessionList() {
+  const sessions = getSessions();
+  const el = document.getElementById('sessionList');
+  if(!sessions.length) {
+    el.innerHTML = '<div class="empty-sessions">Nenhuma análise salva ainda.<br>Execute uma análise e clique em 💾 Salvar.</div>';
+    return;
+  }
+  el.innerHTML = sessions.map(s => {
+    const d = new Date(s.date);
+    const pad = n => String(n).padStart(2,'0');
+    const dateStr = `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    return `
+    <div class="session-item" onclick="loadSession(${s.id})">
+      <div style="font-size:1.3rem">📊</div>
+      <div class="session-item-info">
+        <div class="session-item-name">${s.name}</div>
+        <div class="session-item-meta">${dateStr} · ${s.members?.length||0} membros · ${s.connections?.length||0} conexões</div>
+      </div>
+      <button class="session-item-del" onclick="deleteSession(${s.id},event)" title="Apagar">🗑</button>
+    </div>`}).join('');
+}
+
+function openLoadModal() {
+  renderSessionList();
+  document.getElementById('loadModal').classList.remove('hidden');
+}
+function closeLoadModal() {
+  document.getElementById('loadModal').classList.add('hidden');
+}
+
+// Init on page load
+document.addEventListener('DOMContentLoaded', initWorkspaces);
+
+// Enable save/export after analysis completes
+function enableSave(name) {
+  document.getElementById('btnSave').disabled = false;
+  document.getElementById('btnExport').disabled = false;
+  if(name) document.getElementById('sessionName').textContent = name;
+}
+
+// ── Export session as .json file ───────────────────────────────────────────
+function exportSession() {
+  if(!allMembers.length) { alert('Nenhuma análise para exportar.\nRode uma análise ou carregue uma sessão salva primeiro.'); return; }
+  try {
+    const now = new Date();
+    const pad = n => String(n).padStart(2,'0');
+    const dateStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+    const timeStr = `${pad(now.getHours())}h${pad(now.getMinutes())}`;
+    const sessionName = document.getElementById('sessionName').textContent.trim();
+    const wsName = currentWsId ? (getWorkspaces().find(w=>w.id===currentWsId)?.name || '') : '';
+    const wsSlug = wsName.replace(/[^a-zA-Z0-9À-ú]/g,'-').replace(/-+/g,'-').slice(0,30);
+    const fileName = wsSlug
+      ? `${wsSlug}_${dateStr}_${timeStr}.json`
+      : `community-intel_${dateStr}_${timeStr}.json`;
+
+    const data = {
+      version: '1.0',
+      name: sessionName || fileName,
+      community: wsName || null,
+      exportedAt: now.toISOString(),
+      members: allMembers,
+      patterns: patternsData,
+      connections: connectionsData,
+      report: reportText,
+    };
+
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], {type: 'application/json;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+  } catch(err) {
+    alert('Erro ao exportar: ' + err.message);
+  }
+}
+
+// ── Import session from .json file ─────────────────────────────────────────
+function importSession(input) {
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if(!data.members || !Array.isArray(data.members)) {
+        alert('Arquivo inválido — não parece ser uma análise exportada por este sistema.');
+        return;
+      }
+
+      allMembers = data.members || [];
+      patternsData = data.patterns || null;
+      connectionsData = data.connections || [];
+      reportText = data.report || '';
+
+      renderMembers('all');
+      renderPatterns();
+      renderConnections();
+      renderMap();
+      renderReport();
+
+      const sm = buildSpecMap();
+      document.getElementById('sumMembers').textContent = allMembers.length;
+      document.getElementById('sumSpecs').textContent = Object.keys(sm).length;
+      document.getElementById('sumConn').textContent = connectionsData.length;
+      document.getElementById('resultSummary').classList.remove('hidden');
+
+      const bm = document.getElementById('badge-members');
+      bm.textContent = allMembers.length; bm.classList.remove('hidden');
+      if(connectionsData.length > 0) {
+        const bc = document.getElementById('badge-connections');
+        bc.textContent = connectionsData.length; bc.classList.remove('hidden');
+      }
+
+      const name = data.name || file.name.replace('.json','');
+      document.getElementById('sessionName').textContent = name;
+      document.getElementById('btnSave').disabled = false;
+      document.getElementById('btnExport').disabled = false;
+
+      // Also save to localStorage automatically
+      const session = {
+        id: Date.now(),
+        name,
+        date: data.exportedAt || new Date().toISOString(),
+        members: allMembers,
+        patterns: patternsData,
+        connections: connectionsData,
+        report: reportText,
+      };
+      const sessions = getSessions();
+      sessions.unshift(session);
+      setSessions(sessions);
+
+      showTab('members');
+      alert(`✓ "${name}" importada com sucesso! ${allMembers.length} membros carregados.`);
+    } catch(err) {
+      alert('Erro ao ler o arquivo: ' + err.message);
+    }
+    input.value = ''; // reset so same file can be re-imported
+  };
+  reader.readAsText(file);
+}
+</script>
+</body>
+</html>
